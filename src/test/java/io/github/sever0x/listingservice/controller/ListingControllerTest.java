@@ -3,10 +3,11 @@ package io.github.sever0x.listingservice.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
-import io.github.sever0x.listingservice.dto.ListingRequestDto;
+import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.domain.ListingStatus;
 import io.github.sever0x.listingservice.domain.ListingType;
+import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
 import io.github.sever0x.listingservice.service.ListingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -49,7 +50,7 @@ class ListingControllerTest {
     @Test
     @DisplayName("POST /api/listings - success")
     void createListing_success() throws Exception {
-        ListingRequestDto request = new ListingRequestDto(
+        ListingCreateRequestDto request = new ListingCreateRequestDto(
                 "Nice place",
                 "Cozy and central",
                 ListingType.APARTMENT,
@@ -70,7 +71,7 @@ class ListingControllerTest {
                 LocalDateTime.now()
         );
 
-        given(listingService.createListing(any(ListingRequestDto.class))).willReturn(created);
+        given(listingService.createListing(any(ListingCreateRequestDto.class))).willReturn(created);
 
         mockMvc.perform(post("/api/listings")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -132,10 +133,10 @@ class ListingControllerTest {
     @Test
     @DisplayName("PUT /api/listings/{id} - update found")
     void updateListing_found() throws Exception {
-        ListingRequestDto req = new ListingRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, 10L);
+        ListingCreateRequestDto req = new ListingCreateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, 10L);
         ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now());
 
-        given(listingService.updateListing(eq(5L), any(ListingRequestDto.class))).willReturn(updated);
+        given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class))).willReturn(updated);
 
         mockMvc.perform(put("/api/listings/5")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -148,8 +149,8 @@ class ListingControllerTest {
     @Test
     @DisplayName("PUT /api/listings/{id} - update not found")
     void updateListing_notFound() throws Exception {
-        ListingRequestDto req = new ListingRequestDto("X", "Y", ListingType.APARTMENT, new BigDecimal("1.00"), 1.0, 1L);
-        given(listingService.updateListing(eq(42L), any(ListingRequestDto.class))).willReturn(null);
+        ListingCreateRequestDto req = new ListingCreateRequestDto("X", "Y", ListingType.APARTMENT, new BigDecimal("1.00"), 1.0, 1L);
+        given(listingService.updateListing(eq(42L), any(ListingUpdateRequestDto.class))).willReturn(null);
 
         mockMvc.perform(put("/api/listings/42")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -2,8 +2,9 @@ package io.github.sever0x.listingservice.service;
 
 import io.github.sever0x.listingservice.domain.Listing;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
-import io.github.sever0x.listingservice.dto.ListingRequestDto;
+import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
+import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
 import io.github.sever0x.listingservice.repository.ListingRepository;
 import jakarta.annotation.Nullable;
 import org.springframework.data.domain.PageRequest;
@@ -23,9 +24,9 @@ public class ListingServiceImpl implements ListingService {
 	}
 
 	@Override
-	public ListingResponseDto createListing(ListingRequestDto listingRequestDto) {
+	public ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto) {
 		Listing listing = new Listing();
-		mapToDomain(listingRequestDto, listing);
+		mapToDomain(listingCreateRequestDto, listing);
 
 		Listing savedListing = listingRepository.save(listing);
 		return mapToResponseDto(savedListing);
@@ -33,16 +34,19 @@ public class ListingServiceImpl implements ListingService {
 
 	@Nullable
 	@Override
-	public ListingResponseDto updateListing(Long id, ListingRequestDto listingRequestDto) {
-		Optional<Listing> updatableListing = listingRepository.findById(id);
-		if (updatableListing.isPresent()) {
-			Listing listing = updatableListing.get();
-			mapToDomain(listingRequestDto, listing);
-
-			Listing updatedListing = listingRepository.save(listing);
-			return mapToResponseDto(updatedListing);
-		}
-		return null;
+	public ListingResponseDto updateListing(Long id, ListingUpdateRequestDto request) {
+		return listingRepository.findById(id)
+				.map(listing -> {
+					if (request.title() != null) listing.setTitle(request.title());
+					if (request.description() != null) listing.setDescription(request.description());
+					if (request.type() != null) listing.setType(request.type());
+					if (request.basePrice() != null) listing.setBasePrice(request.basePrice());
+					if (request.livingSpace() != null) listing.setLivingSpace(request.livingSpace());
+					if (request.status() != null) listing.setStatus(request.status());
+					Listing updated = listingRepository.save(listing);
+					return mapToResponseDto(updated);
+				})
+				.orElse(null);
 	}
 
 	@Override
@@ -86,12 +90,12 @@ public class ListingServiceImpl implements ListingService {
 		);
 	}
 
-	private void mapToDomain(ListingRequestDto listingRequestDto, Listing listing) {
-		listing.setHostId(listingRequestDto.hostId());
-		listing.setTitle(listingRequestDto.title());
-		listing.setDescription(listingRequestDto.description());
-		listing.setType(listingRequestDto.type());
-		listing.setBasePrice(listingRequestDto.basePrice());
-		listing.setLivingSpace(listingRequestDto.livingSpace());
+	private void mapToDomain(ListingCreateRequestDto listingCreateRequestDto, Listing listing) {
+		listing.setHostId(listingCreateRequestDto.hostId());
+		listing.setTitle(listingCreateRequestDto.title());
+		listing.setDescription(listingCreateRequestDto.description());
+		listing.setType(listingCreateRequestDto.type());
+		listing.setBasePrice(listingCreateRequestDto.basePrice());
+		listing.setLivingSpace(listingCreateRequestDto.livingSpace());
 	}
 }

@@ -1,8 +1,9 @@
 package io.github.sever0x.listingservice.controller;
 
-import io.github.sever0x.listingservice.dto.ListingRequestDto;
+import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
+import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
 import io.github.sever0x.listingservice.service.ListingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,7 +28,7 @@ public class ListingController {
 
 	@Operation(summary = "Create a new listing")
 	@PostMapping
-	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingRequestDto dto, UriComponentsBuilder uriBuilder) {
+	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingCreateRequestDto dto, UriComponentsBuilder uriBuilder) {
 		ListingResponseDto created = listingService.createListing(dto);
 		var location = uriBuilder.path("/api/listings/{id}").buildAndExpand(created.id()).toUri();
 		HttpHeaders headers = new HttpHeaders();
@@ -40,7 +41,7 @@ public class ListingController {
 	public ResponseEntity<ListingResponseDto> updateListing(
 			@Parameter(description = "ID of the listing to update", required = true)
 			@PathVariable Long id,
-			@Valid @RequestBody ListingRequestDto dto) {
+			@Valid @RequestBody ListingUpdateRequestDto dto) {
 		ListingResponseDto updated = listingService.updateListing(id, dto);
 		return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
 	}
