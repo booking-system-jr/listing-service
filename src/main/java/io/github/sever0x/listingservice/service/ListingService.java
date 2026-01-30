@@ -1,6 +1,6 @@
 package io.github.sever0x.listingservice.service;
 
-import io.github.sever0x.listingservice.dto.ListingCreationDto;
+import io.github.sever0x.listingservice.dto.ListingRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 
@@ -12,10 +12,27 @@ public interface ListingService {
 	/**
 	 * Creates a new listing.
 	 *
-	 * @param listingCreationDto the DTO containing listing creation data
+	 * @param listingRequestDto the DTO containing listing creation data
 	 * @return the created listing response DTO
 	 */
-	ListingResponseDto createListing(ListingCreationDto listingCreationDto);
+	ListingResponseDto createListing(ListingRequestDto listingRequestDto);
+
+	/**
+	 * Updates an existing listing.
+	 *
+	 * @param id the ID of the listing to update
+	 * @param listingRequestDto the DTO containing updated listing data
+	 * @return the updated listing response DTO
+	 */
+	ListingResponseDto updateListing(Long id, ListingRequestDto listingRequestDto);
+
+	/**
+	 * Deletes a listing by its ID.
+	 *
+	 * @param id the ID of the listing to delete
+	 * @return true if the listing was deleted, false otherwise
+	 */
+	boolean deleteListing(Long id);
 
 	/**
 	 * Retrieves a listing by its ID.

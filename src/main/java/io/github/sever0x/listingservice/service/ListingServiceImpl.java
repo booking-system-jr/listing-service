@@ -1,8 +1,8 @@
 package io.github.sever0x.listingservice.service;
 
 import io.github.sever0x.listingservice.domain.Listing;
-import io.github.sever0x.listingservice.dto.ListingCreationDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
+import io.github.sever0x.listingservice.dto.ListingRequestDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.repository.ListingRepository;
 import jakarta.annotation.Nullable;
@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,17 +23,35 @@ public class ListingServiceImpl implements ListingService {
 	}
 
 	@Override
-	public ListingResponseDto createListing(ListingCreationDto listingCreationDto) {
+	public ListingResponseDto createListing(ListingRequestDto listingRequestDto) {
 		Listing listing = new Listing();
-		listing.setHostId(listingCreationDto.hostId());
-		listing.setTitle(listingCreationDto.title());
-		listing.setDescription(listingCreationDto.description());
-		listing.setType(listingCreationDto.type());
-		listing.setBasePrice(listingCreationDto.basePrice());
-		listing.setLivingSpace(listingCreationDto.livingSpace());
+		mapToDomain(listingRequestDto, listing);
 
 		Listing savedListing = listingRepository.save(listing);
 		return mapToResponseDto(savedListing);
+	}
+
+	@Nullable
+	@Override
+	public ListingResponseDto updateListing(Long id, ListingRequestDto listingRequestDto) {
+		Optional<Listing> updatableListing = listingRepository.findById(id);
+		if (updatableListing.isPresent()) {
+			Listing listing = updatableListing.get();
+			mapToDomain(listingRequestDto, listing);
+
+			Listing updatedListing = listingRepository.save(listing);
+			return mapToResponseDto(updatedListing);
+		}
+		return null;
+	}
+
+	@Override
+	public boolean deleteListing(Long id) {
+		if (listingRepository.existsById(id)) {
+			listingRepository.deleteById(id);
+			return true;
+		}
+		return false;
 	}
 
 	@Nullable
@@ -65,5 +84,14 @@ public class ListingServiceImpl implements ListingService {
 				entity.getStatus(),
 				entity.getCreatedAt()
 		);
+	}
+
+	private void mapToDomain(ListingRequestDto listingRequestDto, Listing listing) {
+		listing.setHostId(listingRequestDto.hostId());
+		listing.setTitle(listingRequestDto.title());
+		listing.setDescription(listingRequestDto.description());
+		listing.setType(listingRequestDto.type());
+		listing.setBasePrice(listingRequestDto.basePrice());
+		listing.setLivingSpace(listingRequestDto.livingSpace());
 	}
 }

@@ -4,7 +4,7 @@ import io.github.sever0x.listingservice.domain.ListingType;
 
 import java.math.BigDecimal;
 
-public record ListingCreationDto(
+public record ListingRequestDto(
 		String title,
 		String description,
 		ListingType type,

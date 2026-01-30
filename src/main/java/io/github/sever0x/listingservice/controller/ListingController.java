@@ -1,6 +1,6 @@
 package io.github.sever0x.listingservice.controller;
 
-import io.github.sever0x.listingservice.dto.ListingCreationDto;
+import io.github.sever0x.listingservice.dto.ListingRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.service.ListingService;
@@ -27,12 +27,39 @@ public class ListingController {
 
 	@Operation(summary = "Create a new listing")
 	@PostMapping
-	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingCreationDto dto, UriComponentsBuilder uriBuilder) {
+	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingRequestDto dto, UriComponentsBuilder uriBuilder) {
 		ListingResponseDto created = listingService.createListing(dto);
 		var location = uriBuilder.path("/api/listings/{id}").buildAndExpand(created.id()).toUri();
 		HttpHeaders headers = new HttpHeaders();
 		headers.setLocation(location);
 		return new ResponseEntity<>(created, headers, HttpStatus.CREATED);
+	}
+
+	@Operation(summary = "Update an existing listing")
+	@PutMapping("/{id}")
+	public ResponseEntity<ListingResponseDto> updateListing(
+			@Parameter(description = "ID of the listing to update", required = true)
+			@PathVariable Long id,
+			@Valid @RequestBody ListingRequestDto dto) {
+		ListingResponseDto updated = listingService.updateListing(id, dto);
+		if (updated == null) {
+			return ResponseEntity.notFound().build();
+		} else {
+			return ResponseEntity.ok(updated);
+		}
+	}
+
+	@Operation(summary = "Delete a listing by id")
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deleteListing(
+			@Parameter(description = "ID of the listing to delete", required = true)
+			@PathVariable Long id) {
+		boolean deleted = listingService.deleteListing(id);
+		if (deleted) {
+			return ResponseEntity.noContent().build();
+		} else {
+			return ResponseEntity.notFound().build();
+		}
 	}
 
 	@Operation(summary = "Get listing by id")
