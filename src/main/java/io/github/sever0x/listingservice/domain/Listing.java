@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Entity representing a real estate listing.
+ */
 @Entity
 @Table(name = "listing")
 public class Listing {
@@ -31,6 +34,9 @@ public class Listing {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
+	/**
+	 * ID of the host (owner) of the listing.
+	 */
 	@Column(nullable = false)
 	private Long hostId;
 
@@ -42,6 +48,9 @@ public class Listing {
 	@Column(nullable = false)
 	private ListingStatus status;
 
+	/**
+	 * Default constructor initializing the listing status to ACTIVE.
+	 */
 	public Listing() {
 		status = ListingStatus.ACTIVE;
 	}
