@@ -4,6 +4,7 @@ import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
+import io.github.sever0x.listingservice.filter.ListingFilter;
 
 /**
  * Service interface for managing listings.
@@ -44,11 +45,12 @@ public interface ListingService {
 	ListingResponseDto getListingById(Long id);
 
 	/**
-	 * Retrieves all listings with pagination.
+	 * Retrieves all listings with pagination and optional filtering.
 	 *
 	 * @param page the page number
-	 * @param size the size of the page
+	 * @param size the page size
+	 * @param filter the listing filter criteria
 	 * @return the listing list response DTO
 	 */
-	ListingListResponseDto getAllListings(int page, int size);
+	ListingListResponseDto getAllListings(int page, int size, ListingFilter filter);
 }

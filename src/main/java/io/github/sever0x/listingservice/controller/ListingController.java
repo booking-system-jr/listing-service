@@ -4,11 +4,13 @@ import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
+import io.github.sever0x.listingservice.filter.ListingFilter;
 import io.github.sever0x.listingservice.service.ListingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -67,9 +69,10 @@ public class ListingController {
 	@Operation(summary = "Get all listings (paginated)")
 	@GetMapping
 	public ResponseEntity<ListingListResponseDto> getAllListings(
-			@Parameter(description = "Page index (0-based)") @RequestParam(defaultValue = "0") int page,
-			@Parameter(description = "Page size (min. 1)") @RequestParam(defaultValue = "10") int size) {
-		ListingListResponseDto list = listingService.getAllListings(page, size);
+			@ParameterObject ListingFilter filter,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
+		ListingListResponseDto list = listingService.getAllListings(page, size, filter);
 		return ResponseEntity.ok(list);
 	}
 

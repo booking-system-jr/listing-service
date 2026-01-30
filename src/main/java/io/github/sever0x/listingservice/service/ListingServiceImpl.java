@@ -5,13 +5,15 @@ import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
+import io.github.sever0x.listingservice.filter.ListingFilter;
 import io.github.sever0x.listingservice.repository.ListingRepository;
+import io.github.sever0x.listingservice.repository.specification.ListingSpecifications;
 import jakarta.annotation.Nullable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -67,13 +69,22 @@ public class ListingServiceImpl implements ListingService {
 	}
 
 	@Override
-	public ListingListResponseDto getAllListings(int page, int size) {
+	public ListingListResponseDto getAllListings(int page, int size, ListingFilter filter) {
 		var pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
-		var pageResult = listingRepository.findAll(pageable);
+		Specification<Listing> spec = ListingSpecifications.build(filter);
+
+		var pageResult = listingRepository.findAll(spec, pageable);
+
 		List<ListingResponseDto> items = pageResult.stream()
 				.map(this::mapToResponseDto)
 				.collect(Collectors.toList());
-		return new ListingListResponseDto(items, pageResult.getTotalElements(), pageResult.getTotalPages(), pageResult.getNumber());
+
+		return new ListingListResponseDto(
+				items,
+				pageResult.getTotalElements(),
+				pageResult.getTotalPages(),
+				pageResult.getNumber()
+		);
 	}
 
 	private ListingResponseDto mapToResponseDto(Listing entity) {
