@@ -42,11 +42,7 @@ public class ListingController {
 			@PathVariable Long id,
 			@Valid @RequestBody ListingRequestDto dto) {
 		ListingResponseDto updated = listingService.updateListing(id, dto);
-		if (updated == null) {
-			return ResponseEntity.notFound().build();
-		} else {
-			return ResponseEntity.ok(updated);
-		}
+		return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
 	}
 
 	@Operation(summary = "Delete a listing by id")
@@ -55,11 +51,7 @@ public class ListingController {
 			@Parameter(description = "ID of the listing to delete", required = true)
 			@PathVariable Long id) {
 		boolean deleted = listingService.deleteListing(id);
-		if (deleted) {
-			return ResponseEntity.noContent().build();
-		} else {
-			return ResponseEntity.notFound().build();
-		}
+		return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
 	}
 
 	@Operation(summary = "Get listing by id")
@@ -68,10 +60,7 @@ public class ListingController {
 			@Parameter(description = "ID of the listing", required = true)
 			@PathVariable Long id) {
 		ListingResponseDto dto = listingService.getListingById(id);
-		if (dto == null) {
-			return ResponseEntity.notFound().build();
-		}
-		return ResponseEntity.ok(dto);
+		return dto == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(dto);
 	}
 
 	@Operation(summary = "Get all listings (paginated)")
