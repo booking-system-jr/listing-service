@@ -3,7 +3,6 @@ package io.github.sever0x.listingservice.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -23,7 +22,6 @@ public class SecurityConfig {
 				.csrf(AbstractHttpConfigurer::disable)
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.GET, "/api/listings/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/listings/**").hasRole("HOST")
 						.requestMatchers(
 								"/v3/api-docs",
 								"/v3/api-docs/**",
@@ -34,7 +32,11 @@ public class SecurityConfig {
 						).permitAll()
 						.anyRequest().authenticated()
 				)
-				.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+				.oauth2ResourceServer(oauth2 -> oauth2
+						.jwt(jwt -> jwt
+								.jwtAuthenticationConverter(jwtAuthenticationConverter())
+						)
+				);
 
 		return http.build();
 	}
@@ -43,7 +45,7 @@ public class SecurityConfig {
 	public JwtAuthenticationConverter jwtAuthenticationConverter() {
 		JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
 		converter.setAuthoritiesClaimName("role");
-		converter.setAuthorityPrefix("ROLE_");
+		converter.setAuthorityPrefix("");
 
 		JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
 		jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(converter);
