@@ -11,7 +11,9 @@ import io.github.sever0x.listingservice.repository.specification.ListingSpecific
 import jakarta.annotation.Nullable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,9 +38,13 @@ public class ListingServiceImpl implements ListingService {
 
 	@Nullable
 	@Override
-	public ListingResponseDto updateListing(Long id, ListingUpdateRequestDto request) {
+	public ListingResponseDto updateListing(Long id, ListingUpdateRequestDto request, Long hostId) {
 		return listingRepository.findById(id)
 				.map(listing -> {
+					if (!listing.getHostId().equals(hostId)) {
+						throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+					}
+
 					if (request.title() != null) listing.setTitle(request.title());
 					if (request.description() != null) listing.setDescription(request.description());
 					if (request.type() != null) listing.setType(request.type());
@@ -52,8 +58,8 @@ public class ListingServiceImpl implements ListingService {
 	}
 
 	@Override
-	public boolean deleteListing(Long id) {
-		if (listingRepository.existsById(id)) {
+	public boolean deleteListing(Long id, Long hostIdFromToken) {
+		if (listingRepository.existsByIdAndHostId(id, hostIdFromToken)) {
 			listingRepository.deleteById(id);
 			return true;
 		}

@@ -24,6 +24,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.when;
@@ -141,7 +142,7 @@ class ListingControllerTest {
 		ListingCreateRequestDto req = new ListingCreateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, 10L);
 		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now());
 
-		given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class))).willReturn(updated);
+		given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class), anyLong())).willReturn(updated);
 
 		mockMvc.perform(put("/api/listings/5")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -155,7 +156,7 @@ class ListingControllerTest {
 	@DisplayName("PUT /api/listings/{id} - update not found")
 	void updateListing_notFound() throws Exception {
 		ListingCreateRequestDto req = new ListingCreateRequestDto("X", "Y", ListingType.APARTMENT, new BigDecimal("1.00"), 1.0, 1L);
-		given(listingService.updateListing(eq(42L), any(ListingUpdateRequestDto.class))).willReturn(null);
+		given(listingService.updateListing(eq(42L), any(ListingUpdateRequestDto.class), anyLong())).willReturn(null);
 
 		mockMvc.perform(put("/api/listings/42")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -166,7 +167,7 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("DELETE /api/listings/{id} - deleted")
 	void deleteListing_deleted() throws Exception {
-		when(listingService.deleteListing(7L)).thenReturn(true);
+		when(listingService.deleteListing(7L, anyLong())).thenReturn(true);
 
 		mockMvc.perform(delete("/api/listings/7"))
 				.andExpect(status().isNoContent());
@@ -175,7 +176,7 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("DELETE /api/listings/{id} - not found")
 	void deleteListing_notFound() throws Exception {
-		when(listingService.deleteListing(999L)).thenReturn(false);
+		when(listingService.deleteListing(999L, anyLong())).thenReturn(false);
 
 		mockMvc.perform(delete("/api/listings/999"))
 				.andExpect(status().isNotFound());

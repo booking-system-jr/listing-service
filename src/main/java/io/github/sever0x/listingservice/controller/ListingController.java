@@ -14,7 +14,18 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
@@ -30,7 +41,12 @@ public class ListingController {
 
 	@Operation(summary = "Create a new listing")
 	@PostMapping
-	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingCreateRequestDto dto, UriComponentsBuilder uriBuilder) {
+	@PreAuthorize("hasRole('HOST')")
+	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingCreateRequestDto dto,
+	                                                        UriComponentsBuilder uriBuilder,
+	                                                        JwtAuthenticationToken token) {
+		Long hostId = getHostIdFromToken(token);
+		dto.setHostId(hostId);
 		ListingResponseDto created = listingService.createListing(dto);
 		var location = uriBuilder.path("/api/listings/{id}").buildAndExpand(created.id()).toUri();
 		HttpHeaders headers = new HttpHeaders();
@@ -40,20 +56,29 @@ public class ListingController {
 
 	@Operation(summary = "Update an existing listing")
 	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('HOST')")
 	public ResponseEntity<ListingResponseDto> updateListing(
 			@Parameter(description = "ID of the listing to update", required = true)
 			@PathVariable Long id,
-			@Valid @RequestBody ListingUpdateRequestDto dto) {
-		ListingResponseDto updated = listingService.updateListing(id, dto);
-		return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
+			@Valid @RequestBody ListingUpdateRequestDto dto,
+			JwtAuthenticationToken token) {
+		Long hostId = getHostIdFromToken(token);
+		try {
+			ListingResponseDto updated = listingService.updateListing(id, dto, hostId);
+			return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
+		} catch (ResponseStatusException e) {
+			return ResponseEntity.status(e.getStatusCode()).build();
+		}
 	}
 
 	@Operation(summary = "Delete a listing by id")
 	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('HOST')")
 	public ResponseEntity<Void> deleteListing(
 			@Parameter(description = "ID of the listing to delete", required = true)
-			@PathVariable Long id) {
-		boolean deleted = listingService.deleteListing(id);
+			@PathVariable Long id,
+			JwtAuthenticationToken token) {
+		boolean deleted = listingService.deleteListing(id, getHostIdFromToken(token));
 		return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
 	}
 
@@ -74,6 +99,10 @@ public class ListingController {
 			@RequestParam(defaultValue = "10") int size) {
 		ListingListResponseDto list = listingService.getAllListings(page, size, filter);
 		return ResponseEntity.ok(list);
+	}
+
+	private Long getHostIdFromToken(JwtAuthenticationToken token) {
+		return Long.valueOf(token.getTokenAttributes().get("userId").toString());
 	}
 
 }

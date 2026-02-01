@@ -22,19 +22,21 @@ public interface ListingService {
 	/**
 	 * Updates an existing listing.
 	 *
-	 * @param id the ID of the listing to update
+	 * @param id                      the ID of the listing to update
 	 * @param listingUpdateRequestDto the DTO containing updated listing data
+	 * @param hostId
 	 * @return the updated listing response DTO
 	 */
-	ListingResponseDto updateListing(Long id, ListingUpdateRequestDto listingUpdateRequestDto);
+	ListingResponseDto updateListing(Long id, ListingUpdateRequestDto listingUpdateRequestDto, Long hostId);
 
 	/**
 	 * Deletes a listing by its ID.
 	 *
-	 * @param id the ID of the listing to delete
+	 * @param id              the ID of the listing to delete
+	 * @param hostIdFromToken
 	 * @return true if the listing was deleted, false otherwise
 	 */
-	boolean deleteListing(Long id);
+	boolean deleteListing(Long id, Long hostIdFromToken);
 
 	/**
 	 * Retrieves a listing by its ID.
