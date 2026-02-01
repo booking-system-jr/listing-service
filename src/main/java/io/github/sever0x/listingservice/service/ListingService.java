@@ -15,9 +15,10 @@ public interface ListingService {
 	 * Creates a new listing.
 	 *
 	 * @param listingCreateRequestDto the DTO containing listing creation data
+	 * @param hostId
 	 * @return the created listing response DTO
 	 */
-	ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto);
+	ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto, Long hostId);
 
 	/**
 	 * Updates an existing listing.

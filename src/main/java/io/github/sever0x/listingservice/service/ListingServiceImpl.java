@@ -28,9 +28,9 @@ public class ListingServiceImpl implements ListingService {
 	}
 
 	@Override
-	public ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto) {
+	public ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto, Long hostId) {
 		Listing listing = new Listing();
-		mapToDomain(listingCreateRequestDto, listing);
+		mapToDomain(listingCreateRequestDto, listing, hostId);
 
 		Listing savedListing = listingRepository.save(listing);
 		return mapToResponseDto(savedListing);
@@ -107,8 +107,8 @@ public class ListingServiceImpl implements ListingService {
 		);
 	}
 
-	private void mapToDomain(ListingCreateRequestDto listingCreateRequestDto, Listing listing) {
-		listing.setHostId(listingCreateRequestDto.hostId());
+	private void mapToDomain(ListingCreateRequestDto listingCreateRequestDto, Listing listing, Long hostId) {
+		listing.setHostId(hostId);
 		listing.setTitle(listingCreateRequestDto.title());
 		listing.setDescription(listingCreateRequestDto.description());
 		listing.setType(listingCreateRequestDto.type());

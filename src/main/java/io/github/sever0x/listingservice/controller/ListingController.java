@@ -46,8 +46,7 @@ public class ListingController {
 	                                                        UriComponentsBuilder uriBuilder,
 	                                                        JwtAuthenticationToken token) {
 		Long hostId = getHostIdFromToken(token);
-		dto.setHostId(hostId);
-		ListingResponseDto created = listingService.createListing(dto);
+		ListingResponseDto created = listingService.createListing(dto, hostId);
 		var location = uriBuilder.path("/api/listings/{id}").buildAndExpand(created.id()).toUri();
 		HttpHeaders headers = new HttpHeaders();
 		headers.setLocation(location);

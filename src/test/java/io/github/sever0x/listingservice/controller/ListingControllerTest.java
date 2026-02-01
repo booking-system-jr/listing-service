@@ -57,8 +57,7 @@ class ListingControllerTest {
 				"Cozy and central",
 				ListingType.APARTMENT,
 				new BigDecimal("100.00"),
-				45.0,
-				123L
+				45.0
 		);
 
 		ListingResponseDto created = new ListingResponseDto(
@@ -73,7 +72,7 @@ class ListingControllerTest {
 				LocalDateTime.now()
 		);
 
-		given(listingService.createListing(any(ListingCreateRequestDto.class))).willReturn(created);
+		given(listingService.createListing(any(ListingCreateRequestDto.class), anyLong())).willReturn(created);
 
 		mockMvc.perform(post("/api/listings")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -139,7 +138,7 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("PUT /api/listings/{id} - update found")
 	void updateListing_found() throws Exception {
-		ListingCreateRequestDto req = new ListingCreateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, 10L);
+		ListingCreateRequestDto req = new ListingCreateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0);
 		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now());
 
 		given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class), anyLong())).willReturn(updated);
