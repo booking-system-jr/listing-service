@@ -56,4 +56,6 @@ public interface ListingService {
 	 * @return the listing list response DTO
 	 */
 	ListingListResponseDto getAllListings(int page, int size, ListingFilter filter);
+
+	boolean archiveListing(Long id, Long hostId);
 }

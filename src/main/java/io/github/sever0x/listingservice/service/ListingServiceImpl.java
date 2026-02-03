@@ -1,6 +1,7 @@
 package io.github.sever0x.listingservice.service;
 
 import io.github.sever0x.listingservice.domain.Listing;
+import io.github.sever0x.listingservice.domain.ListingStatus;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
@@ -91,6 +92,18 @@ public class ListingServiceImpl implements ListingService {
 				pageResult.getTotalPages(),
 				pageResult.getNumber()
 		);
+	}
+
+	@Override
+	public boolean archiveListing(Long id, Long hostId) {
+		if (listingRepository.existsByIdAndHostId(id, hostId)) {
+			listingRepository.findById(id).ifPresent(listing -> {
+				listing.setStatus(ListingStatus.ARCHIVED);
+				listingRepository.save(listing);
+			});
+			return true;
+		}
+		return false;
 	}
 
 	private ListingResponseDto mapToResponseDto(Listing entity) {

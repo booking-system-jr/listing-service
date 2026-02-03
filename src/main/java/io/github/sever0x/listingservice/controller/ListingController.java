@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,6 +33,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 @RequestMapping("/api/listings")
 @Tag(name = "Listings", description = "Operations about property listings")
 public class ListingController {
+
+	private static final String ROLE_HOST = "hasRole('HOST')";
 
 	private final ListingService listingService;
 
@@ -55,7 +58,7 @@ public class ListingController {
 
 	@Operation(summary = "Update an existing listing")
 	@PutMapping("/{id}")
-	@PreAuthorize("hasRole('HOST')")
+	@PreAuthorize(ROLE_HOST)
 	public ResponseEntity<ListingResponseDto> updateListing(
 			@Parameter(description = "ID of the listing to update", required = true)
 			@PathVariable Long id,
@@ -72,7 +75,7 @@ public class ListingController {
 
 	@Operation(summary = "Delete a listing by id")
 	@DeleteMapping("/{id}")
-	@PreAuthorize("hasRole('HOST')")
+	@PreAuthorize(ROLE_HOST)
 	public ResponseEntity<Void> deleteListing(
 			@Parameter(description = "ID of the listing to delete", required = true)
 			@PathVariable Long id,
@@ -98,6 +101,21 @@ public class ListingController {
 			@RequestParam(defaultValue = "10") int size) {
 		ListingListResponseDto list = listingService.getAllListings(page, size, filter);
 		return ResponseEntity.ok(list);
+	}
+
+	@Operation(summary = "Archive a listing by id")
+	@PostMapping("/{id}/archive")
+	@PreAuthorize(ROLE_HOST)
+	public ResponseEntity<Void> archiveListing(
+			@Parameter(description = "ID of the listing to archive", required = true)
+			@PathVariable Long id,
+			JwtAuthenticationToken token) {
+		try {
+			boolean archived = listingService.archiveListing(id, getHostIdFromToken(token));
+			return archived ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+		} catch (ResponseStatusException e) {
+			return ResponseEntity.status(e.getStatusCode()).build();
+		}
 	}
 
 	private Long getHostIdFromToken(JwtAuthenticationToken token) {
