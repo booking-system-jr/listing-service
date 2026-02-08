@@ -14,14 +14,13 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,7 +32,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Tag(name = "Listings", description = "Operations about property listings")
 public class ListingController {
 
-	private static final String ROLE_HOST = "hasRole('HOST')";
+	public static final String ROLE_HOST = "ROLE_HOST";
+	public static final String HEADER_USER_ID = "X-User-Id";
+	public static final String HEADER_USER_ROLE = "X-User-Role";
 
 	private final ListingService listingService;
 
@@ -43,11 +44,13 @@ public class ListingController {
 
 	@Operation(summary = "Create a new listing")
 	@PostMapping
-	@PreAuthorize("hasRole('HOST')")
-	public ResponseEntity<ListingResponseDto> createListing(@Valid @RequestBody ListingCreateRequestDto dto,
-	                                                        UriComponentsBuilder uriBuilder,
-	                                                        JwtAuthenticationToken token) {
-		Long hostId = getHostIdFromToken(token);
+	public ResponseEntity<ListingResponseDto> createListing(
+			@Valid @RequestBody ListingCreateRequestDto dto,
+			UriComponentsBuilder uriBuilder,
+			@RequestHeader(HEADER_USER_ID) Long hostId,
+			@RequestHeader(HEADER_USER_ROLE) String role
+	) {
+		checkHostRole(role);
 		ListingResponseDto created = listingService.createListing(dto, hostId);
 		var location = uriBuilder.path("/api/listings/{id}").buildAndExpand(created.id()).toUri();
 		HttpHeaders headers = new HttpHeaders();
@@ -57,13 +60,14 @@ public class ListingController {
 
 	@Operation(summary = "Update an existing listing")
 	@PutMapping("/{id}")
-	@PreAuthorize(ROLE_HOST)
 	public ResponseEntity<ListingResponseDto> updateListing(
 			@Parameter(description = "ID of the listing to update", required = true)
 			@PathVariable Long id,
 			@Valid @RequestBody ListingUpdateRequestDto dto,
-			JwtAuthenticationToken token) {
-		Long hostId = getHostIdFromToken(token);
+			@RequestHeader(HEADER_USER_ID) Long hostId,
+			@RequestHeader(HEADER_USER_ROLE) String role
+	) {
+		checkHostRole(role);
 		try {
 			ListingResponseDto updated = listingService.updateListing(id, dto, hostId);
 			return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
@@ -74,12 +78,14 @@ public class ListingController {
 
 	@Operation(summary = "Delete a listing by id")
 	@DeleteMapping("/{id}")
-	@PreAuthorize(ROLE_HOST)
 	public ResponseEntity<Void> deleteListing(
 			@Parameter(description = "ID of the listing to delete", required = true)
 			@PathVariable Long id,
-			JwtAuthenticationToken token) {
-		boolean deleted = listingService.deleteListing(id, getHostIdFromToken(token));
+			@RequestHeader(HEADER_USER_ID) Long hostId,
+			@RequestHeader(HEADER_USER_ROLE) String role
+	) {
+		checkHostRole(role);
+		boolean deleted = listingService.deleteListing(id, hostId);
 		return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
 	}
 
@@ -87,7 +93,8 @@ public class ListingController {
 	@GetMapping("/{id}")
 	public ResponseEntity<ListingResponseDto> getListingById(
 			@Parameter(description = "ID of the listing", required = true)
-			@PathVariable Long id) {
+			@PathVariable Long id
+	) {
 		ListingResponseDto dto = listingService.getListingById(id);
 		return dto == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(dto);
 	}
@@ -97,28 +104,37 @@ public class ListingController {
 	public ResponseEntity<ListingListResponseDto> getAllListings(
 			@ParameterObject ListingFilter filter,
 			@RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "10") int size) {
+			@RequestParam(defaultValue = "10") int size
+	) {
 		ListingListResponseDto list = listingService.getAllListings(page, size, filter);
 		return ResponseEntity.ok(list);
 	}
 
 	@Operation(summary = "Archive a listing by id")
 	@PostMapping("/{id}/archive")
-	@PreAuthorize(ROLE_HOST)
 	public ResponseEntity<Void> archiveListing(
 			@Parameter(description = "ID of the listing to archive", required = true)
 			@PathVariable Long id,
-			JwtAuthenticationToken token) {
+			@RequestHeader(HEADER_USER_ID) Long hostId,
+			@RequestHeader(HEADER_USER_ROLE) String role
+	) {
+		checkHostRole(role);
 		try {
-			boolean archived = listingService.archiveListing(id, getHostIdFromToken(token));
+			boolean archived = listingService.archiveListing(id, hostId);
 			return archived ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
 		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(e.getStatusCode()).build();
 		}
 	}
 
-	private Long getHostIdFromToken(JwtAuthenticationToken token) {
-		return Long.valueOf(token.getTokenAttributes().get("userId").toString());
+	/**
+	 * Helper method to check if the user has the HOST role.
+	 * If not, it throws a 403 Forbidden response.
+	 */
+	private void checkHostRole(String role) {
+		if (!ListingController.ROLE_HOST.equalsIgnoreCase(role)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, String.format("Only %s can perform this action", ROLE_HOST));
+		}
 	}
 
 }

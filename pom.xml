@@ -72,10 +72,6 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
-        </dependency>
 
         <!-- Test utilities for Spring Security (provides jwt() for MockMvc) -->
         <dependency>
