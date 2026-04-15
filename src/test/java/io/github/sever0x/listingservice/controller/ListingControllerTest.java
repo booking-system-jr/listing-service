@@ -8,6 +8,8 @@ import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
 import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
+import io.github.sever0x.listingservice.exception.GlobalExceptionHandler;
+import io.github.sever0x.listingservice.exception.ListingNotFoundException;
 import io.github.sever0x.listingservice.filter.ListingFilter;
 import io.github.sever0x.listingservice.service.ListingService;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +55,10 @@ class ListingControllerTest {
 	void setUp() {
 		mockMvc = MockMvcBuilders.standaloneSetup(listingController).build();
 
+		mockMvc = MockMvcBuilders.standaloneSetup(listingController)
+				.setControllerAdvice(new GlobalExceptionHandler())
+				.build();
+
 		objectMapper = new ObjectMapper();
 		objectMapper.registerModule(new JavaTimeModule());
 	}
@@ -77,6 +83,7 @@ class ListingControllerTest {
 				request.basePrice(),
 				request.livingSpace(),
 				ListingStatus.ACTIVE,
+				LocalDateTime.now(),
 				LocalDateTime.now()
 		);
 
@@ -124,6 +131,7 @@ class ListingControllerTest {
 				new BigDecimal("50.00"),
 				12.0,
 				ListingStatus.ACTIVE,
+				LocalDateTime.now(),
 				LocalDateTime.now()
 		);
 
@@ -138,7 +146,7 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("GET /api/listings/{id} - not found")
 	void getListingById_notFound() throws Exception {
-		given(listingService.getListingById(999L)).willReturn(null);
+		given(listingService.getListingById(999L)).willThrow(new ListingNotFoundException(999L));
 
 		mockMvc.perform(get("/api/listings/999"))
 				.andExpect(status().isNotFound());
@@ -147,8 +155,8 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("GET /api/listings - paginated and filtered")
 	void getAllListings_paginated() throws Exception {
-		ListingResponseDto dto1 = new ListingResponseDto(1L, 1L, "A", "a", ListingType.APARTMENT, new BigDecimal("10.00"), 100.0, ListingStatus.ACTIVE, LocalDateTime.now());
-		ListingResponseDto dto2 = new ListingResponseDto(2L, 2L, "B", "b", ListingType.ROOM, new BigDecimal("20.00"), 20.0, ListingStatus.ACTIVE, LocalDateTime.now());
+		ListingResponseDto dto1 = new ListingResponseDto(1L, 1L, "A", "a", ListingType.APARTMENT, new BigDecimal("10.00"), 100.0, ListingStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now());
+		ListingResponseDto dto2 = new ListingResponseDto(2L, 2L, "B", "b", ListingType.ROOM, new BigDecimal("20.00"), 20.0, ListingStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now());
 
 		ListingListResponseDto list = new ListingListResponseDto(List.of(dto1, dto2), 2L, 1, 0);
 
@@ -167,7 +175,7 @@ class ListingControllerTest {
 	@DisplayName("PUT /api/listings/{id} - update success (HOST)")
 	void updateListing_found() throws Exception {
 		ListingUpdateRequestDto req = new ListingUpdateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, null);
-		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now());
+		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now());
 
 		given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class), eq(10L))).willReturn(updated);
 
