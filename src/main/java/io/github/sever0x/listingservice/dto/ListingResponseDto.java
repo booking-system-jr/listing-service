@@ -15,5 +15,7 @@ public record ListingResponseDto(
 		BigDecimal basePrice,
 		Double livingSpace,
 		ListingStatus status,
-		LocalDateTime createdAt
-) {}
+		LocalDateTime createdAt,
+		LocalDateTime updatedAt
+) {
+}

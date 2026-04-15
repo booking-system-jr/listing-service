@@ -1,15 +1,20 @@
 package io.github.sever0x.listingservice.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Entity representing a real estate listing.
- */
 @Entity
 @Table(name = "listing")
 public class Listing {
@@ -34,9 +39,10 @@ public class Listing {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
-	/**
-	 * ID of the host (owner) of the listing.
-	 */
+	@UpdateTimestamp
+	@Column(nullable = false)
+	private LocalDateTime updatedAt;
+
 	@Column(nullable = false)
 	private Long hostId;
 
@@ -48,9 +54,6 @@ public class Listing {
 	@Column(nullable = false)
 	private ListingStatus status;
 
-	/**
-	 * Default constructor initializing the listing status to ACTIVE.
-	 */
 	public Listing() {
 		status = ListingStatus.ACTIVE;
 	}
@@ -121,6 +124,10 @@ public class Listing {
 
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
+	}
+
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
 	}
 
 	@Override

@@ -2,19 +2,18 @@ package io.github.sever0x.listingservice.service;
 
 import io.github.sever0x.listingservice.domain.Listing;
 import io.github.sever0x.listingservice.domain.ListingStatus;
-import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingCreateRequestDto;
+import io.github.sever0x.listingservice.dto.ListingListResponseDto;
 import io.github.sever0x.listingservice.dto.ListingResponseDto;
 import io.github.sever0x.listingservice.dto.ListingUpdateRequestDto;
+import io.github.sever0x.listingservice.exception.ListingAccessDeniedException;
+import io.github.sever0x.listingservice.exception.ListingNotFoundException;
 import io.github.sever0x.listingservice.filter.ListingFilter;
 import io.github.sever0x.listingservice.repository.ListingRepository;
 import io.github.sever0x.listingservice.repository.specification.ListingSpecifications;
-import jakarta.annotation.Nullable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,30 +31,27 @@ public class ListingServiceImpl implements ListingService {
 	public ListingResponseDto createListing(ListingCreateRequestDto listingCreateRequestDto, Long hostId) {
 		Listing listing = new Listing();
 		mapToDomain(listingCreateRequestDto, listing, hostId);
-
 		Listing savedListing = listingRepository.save(listing);
 		return mapToResponseDto(savedListing);
 	}
 
-	@Nullable
 	@Override
 	public ListingResponseDto updateListing(Long id, ListingUpdateRequestDto request, Long hostId) {
-		return listingRepository.findById(id)
-				.map(listing -> {
-					if (!listing.getHostId().equals(hostId)) {
-						throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-					}
+		Listing listing = listingRepository.findById(id)
+				.orElseThrow(() -> new ListingNotFoundException(id));
 
-					if (request.title() != null) listing.setTitle(request.title());
-					if (request.description() != null) listing.setDescription(request.description());
-					if (request.type() != null) listing.setType(request.type());
-					if (request.basePrice() != null) listing.setBasePrice(request.basePrice());
-					if (request.livingSpace() != null) listing.setLivingSpace(request.livingSpace());
-					if (request.status() != null) listing.setStatus(request.status());
-					Listing updated = listingRepository.save(listing);
-					return mapToResponseDto(updated);
-				})
-				.orElse(null);
+		if (!listing.getHostId().equals(hostId)) {
+			throw new ListingAccessDeniedException();
+		}
+
+		if (request.title() != null) listing.setTitle(request.title());
+		if (request.description() != null) listing.setDescription(request.description());
+		if (request.type() != null) listing.setType(request.type());
+		if (request.basePrice() != null) listing.setBasePrice(request.basePrice());
+		if (request.livingSpace() != null) listing.setLivingSpace(request.livingSpace());
+		if (request.status() != null) listing.setStatus(request.status());
+
+		return mapToResponseDto(listingRepository.save(listing));
 	}
 
 	@Override
@@ -67,19 +63,17 @@ public class ListingServiceImpl implements ListingService {
 		return false;
 	}
 
-	@Nullable
 	@Override
 	public ListingResponseDto getListingById(Long id) {
 		return listingRepository.findById(id)
 				.map(this::mapToResponseDto)
-				.orElse(null);
+				.orElseThrow(() -> new ListingNotFoundException(id));
 	}
 
 	@Override
 	public ListingListResponseDto getAllListings(int page, int size, ListingFilter filter) {
 		var pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
 		Specification<Listing> spec = ListingSpecifications.build(filter);
-
 		var pageResult = listingRepository.findAll(spec, pageable);
 
 		List<ListingResponseDto> items = pageResult.stream()
@@ -116,16 +110,17 @@ public class ListingServiceImpl implements ListingService {
 				entity.getBasePrice(),
 				entity.getLivingSpace(),
 				entity.getStatus(),
-				entity.getCreatedAt()
+				entity.getCreatedAt(),
+				entity.getUpdatedAt()
 		);
 	}
 
-	private void mapToDomain(ListingCreateRequestDto listingCreateRequestDto, Listing listing, Long hostId) {
+	private void mapToDomain(ListingCreateRequestDto dto, Listing listing, Long hostId) {
 		listing.setHostId(hostId);
-		listing.setTitle(listingCreateRequestDto.title());
-		listing.setDescription(listingCreateRequestDto.description());
-		listing.setType(listingCreateRequestDto.type());
-		listing.setBasePrice(listingCreateRequestDto.basePrice());
-		listing.setLivingSpace(listingCreateRequestDto.livingSpace());
+		listing.setTitle(dto.title());
+		listing.setDescription(dto.description());
+		listing.setType(dto.type());
+		listing.setBasePrice(dto.basePrice());
+		listing.setLivingSpace(dto.livingSpace());
 	}
 }
