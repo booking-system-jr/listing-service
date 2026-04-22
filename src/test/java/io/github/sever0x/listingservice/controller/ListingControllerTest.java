@@ -174,8 +174,8 @@ class ListingControllerTest {
 	@Test
 	@DisplayName("PUT /api/listings/{id} - update success (HOST)")
 	void updateListing_found() throws Exception {
-		ListingUpdateRequestDto req = new ListingUpdateRequestDto("New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, null);
-		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now());
+		ListingUpdateRequestDto req = new ListingUpdateRequestDto("New Title", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, null);
+		ListingResponseDto updated = new ListingResponseDto(5L, 10L, "New Title", "New desc", ListingType.APARTMENT, new BigDecimal("150.00"), 60.0, ListingStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now());
 
 		given(listingService.updateListing(eq(5L), any(ListingUpdateRequestDto.class), eq(10L))).willReturn(updated);
 
@@ -186,13 +186,13 @@ class ListingControllerTest {
 						.header("X-User-Role", "ROLE_HOST"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(5))
-				.andExpect(jsonPath("$.title").value("New"));
+				.andExpect(jsonPath("$.title").value("New Title"));
 	}
 
 	@Test
 	@DisplayName("PUT /api/listings/{id} - update forbidden for GUEST")
 	void updateListing_forbidden() throws Exception {
-		ListingUpdateRequestDto req = new ListingUpdateRequestDto("New", "Desc", null, null, null, null);
+		ListingUpdateRequestDto req = new ListingUpdateRequestDto("New Title", "Desc", null, null, null, null);
 
 		mockMvc.perform(put("/api/listings/5")
 						.contentType(MediaType.APPLICATION_JSON)
